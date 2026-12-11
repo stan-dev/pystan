@@ -9,8 +9,8 @@ import httpstan.models
 import httpstan.schemas
 import httpstan.services.arguments as arguments
 import httpstan.utils
+import jiter
 import numpy as np
-import orjson
 from clikit.io import ConsoleIO
 
 import stan.common
@@ -274,11 +274,10 @@ class Model:
             nonstandard_logger_messages = []
             for stan_output in stan_outputs:
                 for line in stan_output.splitlines():
-                    # Do not attempt to parse non-logger messages. Draws could contain nan or inf values.
-                    # orjson cannot parse lines containing such values.
+                    # Avoid decoding every draw just to find logger messages.
                     if b'"logger"' not in line:
                         continue
-                    msg = orjson.loads(line)
+                    msg = jiter.from_json(line)
                     if is_nonempty_logger_message(msg) and not is_iteration_or_elapsed_time_logger_message(msg):
                         nonstandard_logger_messages.append(msg)
 

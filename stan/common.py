@@ -1,12 +1,12 @@
 """Common routines"""
 
+import json
 import socket
 import typing
 
 import aiohttp
 import aiohttp.web
 import httpstan.app
-import orjson
 
 
 def unused_tcp_port():
@@ -22,7 +22,7 @@ class HTTPResponse(typing.NamedTuple):
     content: bytes
 
     def json(self) -> dict:
-        return orjson.loads(self.content)
+        return json.loads(self.content)
 
 
 class HttpstanClient:

@@ -1,10 +1,9 @@
 import collections
-import json
 from math import ceil
 from typing import Generator, Tuple, cast
 
+import jiter
 import numpy as np
-import orjson
 
 
 class Fit(collections.abc.Mapping):
@@ -68,11 +67,8 @@ class Fit(collections.abc.Mapping):
         for chain_index, stan_output in zip(range(self.num_chains), self.stan_outputs):
             draw_index = 0
             for line in stan_output.splitlines():
-                try:
-                    msg = orjson.loads(line)
-                except orjson.JSONDecodeError:
-                    # Occurs when draws contain a NaN or infinity. orjson cannot parse such values.
-                    msg = json.loads(line)
+                # RapidJSON writes NaN, Infinity, and -Infinity as bare literals.
+                msg = jiter.from_json(line, allow_inf_nan=True)
                 if msg["topic"] == "sample":
                     # Ignore sample message which is mixed together with proper draws.
                     if not isinstance(msg["values"], dict):

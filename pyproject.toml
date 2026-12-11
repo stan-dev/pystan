@@ -25,7 +25,7 @@ classifiers = [
 python = "^3.12"
 aiohttp = "^3.6"
 httpstan = "~4.17"
-orjson = ">=3.10"
+jiter = ">=0.17"
 numpy = ">=1.19"
 clikit = "^0.6"
 setuptools = "*"
